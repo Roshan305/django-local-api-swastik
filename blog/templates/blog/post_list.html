@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 
@@ -17,8 +16,8 @@
     <script>
         function loadPosts() {
         fetch('/api/posts/')
-        .then(response => response.json())
-        .then(data=> {
+        .then(res => res.json())
+        .then(data => {
             const postsDiv = document.getElementById('posts');
             postsDiv.innerHTML = '';
             data.forEach(post => {
@@ -30,8 +29,8 @@
                                         <button class="btn btn-light btn-sm" data-bs-toggle="dropdown">:</button>
                                         <ul class = "dropdown-menu">
 
-                                        <li><a class ="dropdown-item" href="#" onclick ="editPost(${post.id}, '${post.title}', '${post.content}')">Edit</li>
-                                        <li><a class="dropdown-item text-danger" href="#" onclick="deletePost(${post.id})">Delete</li>
+                                        <li><a class ="dropdown-item" href="#" onclick ="editPost(${post.id}, '${post.title}', '${post.content}')">Edit</a></li>
+                                        <li><a class="dropdown-item text-danger" href="#" onclick="deletePost(${post.id})">Delete</a></li>
                                         </ul>
                                         </div>
                                     <h5 class="card-title">${post.title}</h5>
@@ -48,7 +47,7 @@
 
     function editPost(id, title, content){
         const postCard = document.getElementById(`post-${id}`);
-        postCard.innerHtml = `
+        postCard.innerHTML = `
               <div class="card mb-3 shadow-sm">
                     <div class="card-body">
                         <input id="edit-title-${id}" class="form-control mb-2" value="${title}">
@@ -71,32 +70,31 @@
         .then(() => document.getElementById(`post-${id}`).remove());
     }
 
+
     function getCSRFToken() {
         const name = 'csrftoken';
         const cookies = document.cookie.split(';');
         for (let cookie of cookies) {
             cookie = cookie.trim();
-            if(cookie.startsWith(name + '=')) {
-                return cookie.subString(name.length + 1);
+            if (cookie.startsWith(name + '=')) {
+                return cookie.substring(name.length + 1);
             }
         }
         return '';
     }
 
     function savePost(id) {
-        const newTitle = document.getElementById(`edit-title-${id}`).value;
-        const newContent = document.getElementById(`edit-content-${id}`).value;
-
-        fetch(`api/posts/${id}/`, {
-            method: 'PUT',
-            headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken()},
-            body: JSON.stringify({title: newTitle, content: newContent})
-
-        })
-        .then(res => res.json())
-        .then(() => loadPosts());
-
-    }
+            const newTitle = document.getElementById(`edit-title-${id}`).value;
+            const newContent = document.getElementById(`edit-content-${id}`).value;
+    
+            fetch(`/api/posts/${id}/`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+                body: JSON.stringify({ title: newTitle, content: newContent })
+            })
+            .then(res => res.json())
+            .then(() => loadPosts());
+        }
 
     loadPosts();
     </script>
